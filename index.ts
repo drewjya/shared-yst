@@ -259,6 +259,7 @@ export interface CustomerVoucher {
   additionalId?: string | null;
   additionalName?: string | null;
   status: 'ACTIVE' | 'USED' | 'EXPIRED';
+  isVisibleInMobile?: boolean;
   expiresAt?: string | null;
   usedAt?: string | null;
   createdAt?: string;
