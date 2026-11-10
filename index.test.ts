@@ -6,6 +6,8 @@ import {
   normalizePhone,
   normalizePhoneID,
   parsePhoneNumber,
+  sanitizeEmail,
+  isValidEmail,
 } from './index';
 
 describe('COUNTRY_DIAL_CODES', () => {
@@ -101,5 +103,66 @@ describe('parsePhoneNumber', () => {
     const nil = parsePhoneNumber(null);
     expect(nil.country.code).toBe('ID');
     expect(nil.nationalNumber).toBe('');
+  });
+});
+
+describe('sanitizeEmail', () => {
+  test('strips all whitespace and converts to lowercase', () => {
+    expect(sanitizeEmail(' User@Example.COM ')).toBe('user@example.com');
+    expect(sanitizeEmail('user @ example .com')).toBe('user@example.com');
+    expect(sanitizeEmail('\tjohn.doe@gmail.com\n')).toBe('john.doe@gmail.com');
+  });
+
+  test('handles empty or non-string values safely', () => {
+    expect(sanitizeEmail('')).toBe('');
+    expect(sanitizeEmail(null)).toBe('');
+    expect(sanitizeEmail(undefined)).toBe('');
+  });
+});
+
+describe('isValidEmail', () => {
+  test('accepts valid email formats', () => {
+    expect(isValidEmail('user@example.com')).toBe(true);
+    expect(isValidEmail('user.name+tag@sub.domain.co.id')).toBe(true);
+    expect(isValidEmail('customer123@gmail.com')).toBe(true);
+    expect(isValidEmail('admin@ystfamily.com')).toBe(true);
+  });
+
+  test('rejects emails with spaces', () => {
+    expect(isValidEmail('user @example.com')).toBe(false);
+    expect(isValidEmail('user@ example.com')).toBe(false);
+    expect(isValidEmail(' user@example.com')).toBe(false);
+    expect(isValidEmail('user@example.com ')).toBe(false);
+  });
+
+  test('rejects emails without exactly 1 @ symbol', () => {
+    expect(isValidEmail('userexample.com')).toBe(false);
+    expect(isValidEmail('user@@example.com')).toBe(false);
+    expect(isValidEmail('user@sub@example.com')).toBe(false);
+  });
+
+  test('rejects emails with invalid local parts', () => {
+    expect(isValidEmail('@example.com')).toBe(false);
+    expect(isValidEmail('.user@example.com')).toBe(false);
+    expect(isValidEmail('user.@example.com')).toBe(false);
+    expect(isValidEmail('user..name@example.com')).toBe(false);
+  });
+
+  test('rejects emails with invalid domain parts', () => {
+    expect(isValidEmail('user@')).toBe(false);
+    expect(isValidEmail('user@example')).toBe(false);
+    expect(isValidEmail('user@.example.com')).toBe(false);
+    expect(isValidEmail('user@example.')).toBe(false);
+    expect(isValidEmail('user@example..com')).toBe(false);
+    expect(isValidEmail('user@-example.com')).toBe(false);
+    expect(isValidEmail('user@example-.com')).toBe(false);
+    expect(isValidEmail('user@example.c')).toBe(false);
+    expect(isValidEmail('user@example.123')).toBe(false);
+  });
+
+  test('rejects empty, null, or undefined values', () => {
+    expect(isValidEmail('')).toBe(false);
+    expect(isValidEmail(null)).toBe(false);
+    expect(isValidEmail(undefined)).toBe(false);
   });
 });

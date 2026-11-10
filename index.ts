@@ -150,6 +150,77 @@ export function parsePhoneNumber(fullPhone?: string | null): { country: CountryD
   return { country: defaultCountry, nationalNumber: clean };
 }
 
+/**
+ * Sanitizes an email input:
+ * - Trims and removes all whitespace and spaces
+ * - Converts to lowercase
+ * - Strips non-printable ASCII and control characters
+ */
+export function sanitizeEmail(email?: string | null): string {
+  if (!email || typeof email !== 'string') return '';
+  return email
+    .replace(/\s+/g, '')
+    .replace(/[\u0000-\u001F\u007F-\u009F]/g, '')
+    .toLowerCase();
+}
+
+/**
+ * Validates whether an email string is a syntactically valid email address.
+ * Rules:
+ * - Must not be empty
+ * - Must not contain any whitespace or spaces
+ * - Must contain exactly one '@' symbol
+ * - Local part (before '@'): 1-64 chars, cannot start/end with dot, no consecutive dots
+ * - Domain part (after '@'): 1-255 chars, must contain at least one dot,
+ *   labels cannot start/end with hyphen, no consecutive dots
+ * - Top-level domain (TLD): must be at least 2 alphabetical characters
+ */
+export function isValidEmail(email?: string | null): boolean {
+  if (!email || typeof email !== 'string') return false;
+
+  // Cannot contain any whitespace
+  if (/\s/.test(email)) return false;
+
+  const sanitized = sanitizeEmail(email);
+  if (!sanitized) return false;
+
+  // Must contain exactly one '@'
+  const atCount = (sanitized.match(/@/g) || []).length;
+  if (atCount !== 1) return false;
+
+  const [local, domain] = sanitized.split('@');
+  if (!local || !domain) return false;
+
+  // Local part constraints (RFC 5321: max 64 chars)
+  if (local.length > 64) return false;
+  if (local.startsWith('.') || local.endsWith('.') || local.includes('..')) return false;
+
+  // Domain constraints (RFC 5321: max 255 chars)
+  if (domain.length > 255) return false;
+  if (domain.startsWith('.') || domain.endsWith('.') || domain.includes('..')) return false;
+
+  // Domain must contain at least one dot
+  if (!domain.includes('.')) return false;
+
+  const domainParts = domain.split('.');
+  if (domainParts.length < 2) return false;
+
+  // Each domain label must be 1-63 chars and not start/end with hyphen
+  for (const part of domainParts) {
+    if (!part || part.length > 63) return false;
+    if (part.startsWith('-') || part.endsWith('-')) return false;
+    if (!/^[a-z0-9-]+$/i.test(part)) return false;
+  }
+
+  // TLD must be at least 2 letters
+  const tld = domainParts[domainParts.length - 1];
+  if (!/^[a-z]{2,}$/i.test(tld)) return false;
+
+  // Standard email format regex check
+  const EMAIL_FORMAT_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+  return EMAIL_FORMAT_REGEX.test(sanitized);
+}
+
 export interface Branch {
   id: string;
   name: string;
