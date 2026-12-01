@@ -233,6 +233,7 @@ export interface Branch {
   happyHourStart?: string | null;
   happyHourEnd?: string | null;
   happyHourDays?: string[];
+  allowPoints?: boolean;
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -319,6 +320,7 @@ export interface CustomerVoucher {
   rewardName: string;
   imageUrl?: string | null;
   voucherValue: number;
+  minSpend?: number | null;
   pointsSpent: number;
   branchId?: string | null;
   branchName?: string | null;
@@ -383,7 +385,9 @@ export interface CustomerPackage {
   pricePaid: number;
   branchScope: 'ALL_BRANCHES' | 'SPECIFIC_BRANCH';
   branchId?: string | null;
+  branchIds?: string[] | null;
   branchName?: string | null;
+  branchNames?: string[] | null;
   pointsEarningMode: 'EARN_ON_PURCHASE' | 'EARN_ON_REDEMPTION';
   status: 'ACTIVE' | 'EXHAUSTED' | 'EXPIRED';
   expiresAt?: string | null;
@@ -402,6 +406,7 @@ export interface GiftVoucherReward {
   maxDiscount?: number | null;
   pointsRequired: number;
   voucherValue: number;
+  minSpend?: number | null;
   branchId?: string | null;
   branchName?: string | null;
   treatmentId?: string | null;
@@ -452,7 +457,9 @@ export interface TreatmentPackageItem {
   normalPrice?: number | null;
   branchScope: 'ALL_BRANCHES' | 'SPECIFIC_BRANCH';
   branchId?: string | null;
+  branchIds?: string[] | null;
   branchName?: string | null;
+  branchNames?: string[] | null;
   pointsEarningMode: 'EARN_ON_PURCHASE' | 'EARN_ON_REDEMPTION';
   isAvailableForSale: boolean;
   isIndefiniteExpiry: boolean;
