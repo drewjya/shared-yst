@@ -318,6 +318,8 @@ export interface CustomerVoucher {
   discountPercent?: number | null;
   maxDiscount?: number | null;
   rewardName: string;
+  description?: string | null;
+  detail?: string | null;
   imageUrl?: string | null;
   voucherValue: number;
   minSpend?: number | null;
@@ -399,6 +401,7 @@ export interface GiftVoucherReward {
   id: string;
   name: string;
   description?: string | null;
+  detail?: string | null;
   imageUrl?: string | null;
   rewardType: 'DISCOUNT_NOMINAL_ALL_BRANCH' | 'DISCOUNT_NOMINAL_SPECIFIC_BRANCH' | 'FREE_TREATMENT' | 'FREE_ADDITIONAL';
   discountType?: 'FIXED' | 'PERCENTAGE';
